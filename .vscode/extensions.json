@@ -1,0 +1,19 @@
+{
+  "recommendations": [
+    "dbaeumer.vscode-eslint",
+    "esbenp.prettier-vscode",
+    "johnsoncodehk.volar",
+    "christian-kohler.npm-intellisense",
+    "christian-kohler.path-intellisense",
+    "dariofuzinato.vue-peek",
+    "ritwickdey.liveserver",
+    "formulahendry.auto-rename-tag",
+    "Zignd.html-css-class-completion"
+  ],
+  "unwantedRecommendations": [
+    "octref.vetur",
+    "hookyqr.beautify",
+    "dbaeumer.jshint",
+    "ms-vscode.vscode-typescript-tslint-plugin"
+  ]
+}
