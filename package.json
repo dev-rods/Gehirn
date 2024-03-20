@@ -1,0 +1,14 @@
+{
+  "name": "nola-gehirn",
+  "version": "1.0.0",
+  "main": "index.js",
+  "repository": "https://gitlab.com/grupo-arcca/nola-gehirn.git",
+  "author": "Rodrigo Cardoso <rodrigo.cardoso@arcca.io>",
+  "license": "MIT",
+  "workspaces": [
+    "./portal",
+    "./server",
+    "./widget"
+ ]
+}
+
