@@ -5,6 +5,19 @@
   "repository": "https://gitlab.com/grupo-arcca/nola-gehirn.git",
   "author": "Rodrigo Cardoso <rodrigo.cardoso@arcca.io>",
   "license": "MIT",
+  "scripts": {
+    "lint": "eslint --ext .js,.ts,.vue ./",
+    "format": "prettier --write .",
+    "portal": "cd ./portal && quasar dev && cd ..",
+    "widget": "cd ./widget && vite && cd ..",
+    "server": "cd ./server && yarn start && cd ..",
+    "dev": "npm-run-all --parallel portal server widget",
+    "build": "npm-run-all portal:build widget:build server:build",
+    "portal:build": "cd ./portal && quasar build && cd ..",
+    "widget:build": "cd ./widget && vite build && cd ..",
+    "server:build": "cd ./server && yarn build && cd ..",
+    "production:install": "cd ./dist && yarn -prod"
+  },
   "workspaces": [
     "./portal",
     "./server",
