@@ -1,0 +1,11 @@
+service: nola-gehirn
+frameworkVersion: '3'
+
+provider:
+  name: aws
+  runtime: python3.9
+  profile: ${self:service}
+
+functions:
+  - ${file(sls/functions/hello/hello.yml)}
+
