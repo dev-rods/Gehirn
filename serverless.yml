@@ -3,9 +3,15 @@ frameworkVersion: '3'
 
 provider:
   name: aws
-  runtime: python3.9
+  runtime: python3.8
   profile: ${self:service}
+  region: us-east-1
+  environment:
+    BASE_LAMBDA_NAME: ${self:service}-${self:custom.stage}-
+    BASE_S3_BUCKET_NAME: ${self:service}-${self:custom.stage}-bucket-
+
 
 functions:
   - ${file(sls/functions/hello/hello.yml)}
-
+  - ${file(sls/functions/extractions/db_extractor.yml)}
+  - ${file(sls/resources/extractions/s3/extractionsBucket.yml)}
