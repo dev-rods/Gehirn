@@ -1,11 +1,24 @@
 service: nola-gehirn
 frameworkVersion: '3'
 
+custom:
+  stage: ${opt:stage, self:provider.stage}
+
 provider:
   name: aws
-  runtime: python3.9
+  runtime: python3.8
+  stage: dev
   profile: ${self:service}
+  region: us-east-1
+  environment:
+    STAGE: ${self:custom.stage}
+    BASE_LAMBDA_NAME: ${self:service}-${self:custom.stage}-
+    BASE_S3_BUCKET_NAME: ${self:service}-${self:custom.stage}-bucket-
+
 
 functions:
   - ${file(sls/functions/hello/hello.yml)}
+  - ${file(sls/functions/extractions/db_extractor.yml)}
 
+resources:
+  - ${file(sls/resources/extractions/s3/extractionsBucket.yml)}
