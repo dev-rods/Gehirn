@@ -16,5 +16,15 @@ var/
 .installed.cfg
 *.egg
 
+# virtual envinronments
+venv/
+
+#Temp files
+tmp/
+
+#py cache
+src/utils/__pycache__/
+src/functions/*/__pycache__/
+
 # Serverless directories
 .serverless
