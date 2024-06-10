@@ -12,8 +12,10 @@ def get_parameter(parameter):
 
 def get_connection(ignore_local=False):
     if os.environ.get("IS_LOCAL") == 'true' and not ignore_local:
+        print('Connecting to local database')
         conn_string = 'postgres://postgres:postgres@localhost:5432/db_arccanet'
     else:
+        print('Connecting to RDS database')
         key_name = f'{os.environ.get("SERVICE_NAME")}-{os.environ.get("STAGE")}-database'
         conn_string = get_parameter(key_name)
     return psycopg2.connect(conn_string)
