@@ -14,6 +14,12 @@ cursor = connection.cursor()
 openai.api_key = get_parameter("nola-gehirn-open-ai-key")
 bucket = os.environ.get('BASE_S3_BUCKET_NAME') + 'extractions'
 s3_folder = os.environ.get('DB_EXTRACTIONS_S3_FOLDER')
+csv_columns = {
+    'courses_coursefaq.csv': ['question', 'answer'],
+    'courses_courselearningtrail.csv': ['name', 'description'],
+    'courses_coursemodule.csv': ['title', 'description'],
+    'courses_course.csv': ['name', 'description']
+}
 
 def main(event, context):
     initialize_pgvector(connection)
@@ -21,20 +27,24 @@ def main(event, context):
     prefix = 'courses'
     download_files_with_prefix(bucket, s3_folder, prefix, './tmp')
     tables_to_process = [f for f in os.listdir('./tmp') if f.startswith(prefix) and f.endswith('.csv')]
+    total_cost = 0
     for table_csv in tables_to_process:
-        df = pd.read_csv(f'./tmp/{table_csv}')
-        total_cost = get_total_embeddings_cost(df)
-        print(f"Total cost for embeddings creation: {total_cost}")
-        # df_new = create_embeddings(df)
-        # store_embeddings(df_new)
-
+        if table_csv in csv_columns:
+            df = pd.read_csv(f'./tmp/{table_csv}')
+            for col in csv_columns[table_csv]:
+                if col in df.columns:
+                    cost = get_total_embeddings_cost(df, col)
+                    total_cost += cost
+                    # df[f'embedding_{col}'] = df[col].apply(get_embeddings)
+                    # store_embeddings(df, col, f'embedding_{col}')
+    print(f"Total cost to create: {total_cost}")
     return {
         'statusCode': 200,
         'body': json.dumps('Embedding creation and storage process completed successfully!')
     }
 
-def get_total_embeddings_cost(df):
-    total_tokens = sum(df['content'].apply(num_tokens_from_string))
+def get_total_embeddings_cost(df, text_column):
+    total_tokens = sum(df[text_column].apply(num_tokens_from_string))
     total_cost = total_tokens / 1000 * 0.0001
     return total_cost
 
@@ -60,9 +70,9 @@ def get_embeddings(text):
     )
     return response['data'][0]['embedding']
 
-def store_embeddings(df):
-    data_list = [(row['title'], row['url'], row['content'], int(row['tokens']), np.array(row['embeddings'])) for index, row in df.iterrows()]
-    execute_values(cursor, "INSERT INTO embeddings (title, url, content, tokens, embedding) VALUES %s", data_list)
+def store_embeddings(df, text_column, embedding_column):
+    data_list = [(row[text_column], np.array(row[embedding_column])) for index, row in df.iterrows()]
+    execute_values(cursor, f"INSERT INTO embeddings (content, embedding) VALUES %s", data_list)
     connection.commit()
 
 def initialize_pgvector(connection):
