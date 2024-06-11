@@ -5,13 +5,12 @@ import os
 from src.utils.db import get_connection, select
 from src.utils.s3 import upload
 
-connection = get_connection()
+connection = get_connection(service_name='arccanet-infra', ignore_local=False)
 cursor = connection.cursor()
 
 bucket = os.environ.get('BASE_S3_BUCKET_NAME') + 'extractions'
-s3_folder = os.getenv('db_extractions')
+s3_folder = os.environ.get('DB_EXTRACTIONS_S3_FOLDER')
 
-# Lista de prefixos dos apps
 app_prefixes = [
     'almocogratis', 'announcements', 'brands', 'channels', 'coursers', 'customers', 'customersuccess', 
     'deliverydireto', 'facebook', 'financial', 'forms', 'gcom', 'goals', 'google', 'helpdesk', 
@@ -24,11 +23,11 @@ def main(event, context):
     if not os.path.exists(tmp_dir):
         os.makedirs(tmp_dir)
     tables_to_extract = get_tables_to_extract()
-    for table in tables_to_extract:
-        csv_file = os.path.join(tmp_dir, f"{table}.csv")
-        extract_table_to_csv(table, csv_file)
-        upload(csv_file, bucket, f"{s3_folder}/{os.path.basename(csv_file)}")
-        os.remove(csv_file)  # Remover o arquivo temporário após o upload
+    # for table in tables_to_extract:
+    #     csv_file = os.path.join(tmp_dir, f"{table}.csv")
+    #     extract_table_to_csv(table, csv_file)
+    #     upload(csv_file, bucket, f"{s3_folder}/{os.path.basename(csv_file)}")
+    #     os.remove(csv_file)  # Remover o arquivo temporário após o upload
     return {
         'statusCode': 200,
         'body': json.dumps('Extração e upload concluídos!')

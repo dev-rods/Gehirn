@@ -5,18 +5,19 @@ import psycopg2
 
 
 def get_parameter(parameter):
-    client = boto3.client('ssm', 'sa-east-1')
+    client = boto3.client('ssm', 'us-east-1')
     response = client.get_parameter(Name=parameter)
     return response['Parameter']['Value']
 
 
-def get_connection(ignore_local=False):
+def get_connection(service_name="nola-gehirn", ignore_local=False):
     if os.environ.get("IS_LOCAL") == 'true' and not ignore_local:
-        print('Connecting to local database')
-        conn_string = 'postgres://postgres:postgres@localhost:5432/db_arccanet'
+        if service_name == "nola-gehirn":
+            conn_string = 'postgres://postgres:teukxbMwfxniKypnp7bJ@db-gehirn-stg.cwolu2mguccy.us-east-1.rds.amazonaws.com:5432/db_gehirn'
+        else:
+            conn_string = 'postgres://postgres:postgres@localhost:5432/db_arccanet'
     else:
-        print('Connecting to RDS database')
-        key_name = f'{os.environ.get("SERVICE_NAME")}-{os.environ.get("STAGE")}-database'
+        key_name = f'{service_name}-{os.environ.get("STAGE")}-database'
         conn_string = get_parameter(key_name)
     return psycopg2.connect(conn_string)
 

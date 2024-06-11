@@ -11,6 +11,7 @@ provider:
   profile: ${self:service}
   region: us-east-1
   environment:
+    SERVICE_NAME: ${self:service}
     STAGE: ${self:custom.stage}
     BASE_LAMBDA_NAME: ${self:service}-${self:custom.stage}-
     BASE_S3_BUCKET_NAME: ${self:service}-${self:custom.stage}-bucket-
