@@ -16,10 +16,16 @@ provider:
     BASE_LAMBDA_NAME: ${self:service}-${self:custom.stage}-
     BASE_S3_BUCKET_NAME: ${self:service}-${self:custom.stage}-bucket-
 
+package:
+  exclude:
+    - .serverless/**
+    - .git/**
+    - node_modules/**
 
 functions:
   - ${file(sls/functions/hello/hello.yml)}
   - ${file(sls/functions/extractions/db_extractor.yml)}
+  - ${file(sls/functions/embeddings/create_embeddings.yml)}
 
 resources:
   - ${file(sls/resources/extractions/s3/extractionsBucket.yml)}

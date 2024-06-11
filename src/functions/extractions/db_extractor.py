@@ -11,23 +11,26 @@ cursor = connection.cursor()
 bucket = os.environ.get('BASE_S3_BUCKET_NAME') + 'extractions'
 s3_folder = os.environ.get('DB_EXTRACTIONS_S3_FOLDER')
 
-app_prefixes = [
-    'almocogratis', 'announcements', 'brands', 'channels', 'coursers', 'customers', 'customersuccess', 
-    'deliverydireto', 'facebook', 'financial', 'forms', 'gcom', 'goals', 'google', 'helpdesk', 
-    'ifood', 'jotaja', 'pos', 'products', 'rappi', 'reclameaqui', 'saipos', 'sales', 'stores', 
-    'tasks', 'timecard', 'tripadvisor', 'vmarket'
-]
+# app_prefixes = [
+#     'almocogratis', 'announcements', 'brands', 'channels', 'courses', 'customers', 'customersuccess', 
+#     'deliverydireto', 'facebook', 'financial', 'forms', 'gcom', 'goals', 'google', 'helpdesk', 
+#     'ifood', 'jotaja', 'pos', 'products', 'rappi', 'reclameaqui', 'saipos', 'sales', 'stores', 
+#     'tasks', 'timecard', 'tripadvisor', 'vmarket'
+# ]
+
+app_prefixes = ["courses"]
 
 def main(event, context):
     tmp_dir = './tmp'
     if not os.path.exists(tmp_dir):
         os.makedirs(tmp_dir)
     tables_to_extract = get_tables_to_extract()
-    # for table in tables_to_extract:
-    #     csv_file = os.path.join(tmp_dir, f"{table}.csv")
-    #     extract_table_to_csv(table, csv_file)
-    #     upload(csv_file, bucket, f"{s3_folder}/{os.path.basename(csv_file)}")
-    #     os.remove(csv_file)  # Remover o arquivo temporário após o upload
+    print(f"Extraindo tabelas: {tables_to_extract}")
+    for table in tables_to_extract:
+        csv_file = os.path.join(tmp_dir, f"{table}.csv")
+        extract_table_to_csv(table, csv_file)
+        upload(csv_file, bucket, f"{s3_folder}/{os.path.basename(csv_file)}")
+        os.remove(csv_file)
     return {
         'statusCode': 200,
         'body': json.dumps('Extração e upload concluídos!')

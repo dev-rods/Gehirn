@@ -2,11 +2,11 @@ db-extractor:
   handler: src/functions/extractions/db_extractor.main
   timeout: 900
   runtime: python3.8
-  memorySize: 1024
+  memorySize: 2048
   maximumRetryAttempts: 0
   maximumEventAge: 60
   environment:
     DB_EXTRACTIONS_S3_FOLDER: db_extractions
   layers:
     - arn:aws:lambda:us-east-1:175838582288:layer:db-communication:1
-    - arn:aws:lambda:us-east-1:175838582288:layer:pandas:1
+    # - arn:aws:lambda:us-east-1:175838582288:layer:pandas:1

@@ -6,27 +6,27 @@ import openai
 import tiktoken
 from psycopg2.extras import execute_values
 from pgvector.psycopg2 import register_vector
-from src.utils.db import get_connection
+from src.utils.db import get_connection, get_parameter
+from src.utils.s3 import download_files_with_prefix
 
 connection = get_connection(service_name='nola-gehirn', ignore_local=False)
 cursor = connection.cursor()
-openai.api_key = os.environ.get('OPENAI_API_KEY')
+openai.api_key = get_parameter("nola-gehirn-open-ai-key")
+bucket = os.environ.get('BASE_S3_BUCKET_NAME') + 'extractions'
+s3_folder = os.environ.get('DB_EXTRACTIONS_S3_FOLDER')
 
-register_vector(connection)
-
-def lambda_handler(event, context):
-    # Carregar dados das tabelas CSV
-    tables_to_process = ["almocogratis.csv", "announcements.csv"]  # Adicione todas as tabelas que deseja processar
+def main(event, context):
+    initialize_pgvector(connection)
+    register_vector(connection)
+    prefix = 'courses'
+    download_files_with_prefix(bucket, s3_folder, prefix, './tmp')
+    tables_to_process = [f for f in os.listdir('./tmp') if f.startswith(prefix) and f.endswith('.csv')]
     for table_csv in tables_to_process:
         df = pd.read_csv(f'./tmp/{table_csv}')
-        
-        # Calcular custo total
         total_cost = get_total_embeddings_cost(df)
-        print(f"Estimated price to embed content of {table_csv} = ${total_cost}")
-
-        # Criar embeddings e armazenar no banco
-        df_new = create_embeddings(df)
-        store_embeddings(df_new)
+        print(f"Total cost for embeddings creation: {total_cost}")
+        # df_new = create_embeddings(df)
+        # store_embeddings(df_new)
 
     return {
         'statusCode': 200,
@@ -62,14 +62,12 @@ def get_embeddings(text):
 
 def store_embeddings(df):
     data_list = [(row['title'], row['url'], row['content'], int(row['tokens']), np.array(row['embeddings'])) for index, row in df.iterrows()]
-    execute_values(cur, "INSERT INTO embeddings (title, url, content, tokens, embedding) VALUES %s", data_list)
-    conn.commit()
+    execute_values(cursor, "INSERT INTO embeddings (title, url, content, tokens, embedding) VALUES %s", data_list)
+    connection.commit()
 
-# Fechar conexão após execução
-def close_connection():
-    cur.close()
-    conn.close()
-
-# Register the function to run when the script exits
-import atexit
-atexit.register(close_connection)
+def initialize_pgvector(connection):
+    try:
+        cursor.execute("CREATE EXTENSION IF NOT EXISTS vector")
+        connection.commit()
+    except Exception as e:
+        print(f"Erro ao criar a extensão pgvector: {e}")
