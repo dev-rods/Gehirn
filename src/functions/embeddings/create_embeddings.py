@@ -37,8 +37,8 @@ def main(event, context):
                     df[col] = df[col].astype(str).fillna('')  # Garantir que todos os valores sejam strings e substituir NaN por strings vazias
                     cost = get_total_embeddings_cost(df, col)
                     total_cost += cost
-                    # df[f'embedding_{col}'] = df[col].apply(get_embeddings)
-                    # store_embeddings(df, col, f'embedding_{col}')
+                    df[f'embedding_{col}'] = df[col].apply(get_embeddings)
+                    store_embeddings(df, col, f'embedding_{col}', table_csv)
     print(f"Total cost to create: {total_cost}")
     return {
         'statusCode': 200,
@@ -56,15 +56,6 @@ def num_tokens_from_string(string, encoding_name="cl100k_base"):
     encoding = tiktoken.get_encoding(encoding_name)
     return len(encoding.encode(string))
 
-def create_embeddings(df):
-    new_list = []
-    for i, row in df.iterrows():
-        text = row['content']
-        embedding = get_embeddings(text)
-        new_list.append([row['title'], row['content'], row['url'], num_tokens_from_string(text), embedding])
-    df_new = pd.DataFrame(new_list, columns=['title', 'content', 'url', 'tokens', 'embeddings'])
-    return df_new
-
 def get_embeddings(text):
     response = openai.Embedding.create(
         model="text-embedding-ada-002",
@@ -72,9 +63,32 @@ def get_embeddings(text):
     )
     return response['data'][0]['embedding']
 
-def store_embeddings(df, text_column, embedding_column):
-    data_list = [(row[text_column], np.array(row[embedding_column])) for index, row in df.iterrows()]
-    execute_values(cursor, f"INSERT INTO embeddings (content, embedding) VALUES %s", data_list)
+def store_embeddings(df, text_column, embedding_column, source_table):
+    metadata_list = []
+    embedding_list = []
+    for index, row in df.iterrows():
+        metadata_list.append((
+            source_table,
+            index,  # Assuming index can be used as source_id
+            row['title'] if 'title' in row else None,
+            row[text_column],
+            row['url'] if 'url' in row else None,
+            num_tokens_from_string(row[text_column])
+        ))
+    # Insert metadata and get the generated ids
+    metadata_insert_query = """
+        INSERT INTO embedding_metadata (source_table, source_id, title, content, url, tokens)
+        VALUES %s RETURNING id
+    """
+    ids = execute_values(cursor, metadata_insert_query, metadata_list, fetch=True)
+    connection.commit()
+
+    for i, row in enumerate(df.iterrows()):
+        embedding_list.append((
+            ids[i][0],  # Metadata id
+            np.array(row[1][embedding_column])
+        ))
+    execute_values(cursor, "INSERT INTO embeddings (metadata_id, embedding) VALUES %s", embedding_list)
     connection.commit()
 
 def initialize_pgvector(connection):
