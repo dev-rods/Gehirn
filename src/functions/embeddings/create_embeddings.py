@@ -14,6 +14,7 @@ cursor = connection.cursor()
 openai.api_key = get_parameter("nola-gehirn-open-ai-key")
 bucket = os.environ.get('BASE_S3_BUCKET_NAME') + 'extractions'
 s3_folder = os.environ.get('DB_EXTRACTIONS_S3_FOLDER')
+
 csv_columns = {
     'courses_coursefaq.csv': ['question', 'answer'],
     'courses_courselearningtrail.csv': ['name', 'description'],
@@ -33,6 +34,7 @@ def main(event, context):
             df = pd.read_csv(f'./tmp/{table_csv}')
             for col in csv_columns[table_csv]:
                 if col in df.columns:
+                    df[col] = df[col].astype(str).fillna('')  # Garantir que todos os valores sejam strings e substituir NaN por strings vazias
                     cost = get_total_embeddings_cost(df, col)
                     total_cost += cost
                     # df[f'embedding_{col}'] = df[col].apply(get_embeddings)
@@ -66,7 +68,7 @@ def create_embeddings(df):
 def get_embeddings(text):
     response = openai.Embedding.create(
         model="text-embedding-ada-002",
-        input=text.replace("\n", " ")
+        input=[text.replace("\n", " ")]
     )
     return response['data'][0]['embedding']
 
