@@ -32,5 +32,5 @@ functions:
 
 resources:
   - ${file(sls/resources/extractions/s3/extractionsBucket.yml)}
-  - ${file(sls/resources/ossRepository.yml)}
-  - ${file(sls/resources/bedrockExecutionRole.yml)}
+  # - ${file(sls/resources/ossRepository.yml)}
+  # - ${file(sls/resources/bedrockExecutionRole.yml)}
