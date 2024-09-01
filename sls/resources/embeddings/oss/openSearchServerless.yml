@@ -1,0 +1,55 @@
+Resources:
+  OpenSearchServerlessCollection:
+    Type: AWS::OpenSearchServerless::Collection
+    Properties:
+      Name: ${self:provider.environment.BASE_OSS_COLLECTION_NAME}
+      Type: VECTORSEARCH
+
+  OpenSearchServerlessEncryptionPolicy:
+    Type: AWS::OpenSearchServerless::SecurityPolicy
+    Properties:
+      Name: ${self:provider.environment.BASE_OSS_COLLECTION_NAME}sp
+      Policy:
+        Rules:
+          - Resource: !Sub "collection/${self:provider.environment.BASE_OSS_COLLECTION_NAME}"
+            ResourceType: collection
+            AWSOwnedKey: true
+      Type: encryption
+
+  OpenSearchServerlessNetworkPolicy:
+    Type: AWS::OpenSearchServerless::SecurityPolicy
+    Properties:
+      Name: ${self:provider.environment.BASE_OSS_COLLECTION_NAME}np
+      Policy:
+        - Rules:
+            - Resource: !Sub "collection/${self:provider.environment.BASE_OSS_COLLECTION_NAME}"
+              ResourceType: collection
+          AllowFromPublic: true
+      Type: network
+
+  OpenSearchServerlessAccessPolicy:
+    Type: AWS::OpenSearchServerless::AccessPolicy
+    Properties:
+      Name: ${self:provider.environment.BASE_OSS_COLLECTION_NAME}ap
+      Policy:
+        - Rules:
+            - Resource: !Sub "collection/${self:provider.environment.BASE_OSS_COLLECTION_NAME}"
+              Permission:
+                - aoss:CreateCollectionItems
+                - aoss:DeleteCollectionItems
+                - aoss:UpdateCollectionItems
+                - aoss:DescribeCollectionItems
+              ResourceType: collection
+            - Resource: !Sub "index/${self:provider.environment.BASE_OSS_COLLECTION_NAME}/*"
+              Permission:
+                - aoss:CreateIndex
+                - aoss:DeleteIndex
+                - aoss:UpdateIndex
+                - aoss:DescribeIndex
+                - aoss:ReadDocument
+                - aoss:WriteDocument
+              ResourceType: index
+          Principal:
+            - !Ref BedrockExecutionRole
+          Description: "Easy data policy"
+      Type: data

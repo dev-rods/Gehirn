@@ -4,10 +4,13 @@ import pandas as pd
 import numpy as np
 import openai
 import tiktoken
+import boto3
 from psycopg2.extras import execute_values
 from pgvector.psycopg2 import register_vector
 from src.utils.db import get_connection, get_parameter
 from src.utils.s3 import download_files_with_prefix
+from langchain_aws.embeddings import BedrockEmbeddings
+
 
 connection = get_connection(service_name='nola-gehirn', ignore_local=False)
 cursor = connection.cursor()
@@ -28,22 +31,31 @@ def main(event, context):
     prefix = 'courses'
     download_files_with_prefix(bucket, s3_folder, prefix, './tmp')
     tables_to_process = [f for f in os.listdir('./tmp') if f.startswith(prefix) and f.endswith('.csv')]
-    total_cost = 0
+    embeddings = get_bedrock_embeddings()
     for table_csv in tables_to_process:
         if table_csv in csv_columns:
             df = pd.read_csv(f'./tmp/{table_csv}')
             for col in csv_columns[table_csv]:
                 if col in df.columns:
-                    df[col] = df[col].astype(str).fillna('')  # Garantir que todos os valores sejam strings e substituir NaN por strings vazias
-                    cost = get_total_embeddings_cost(df, col)
-                    total_cost += cost
-                    df[f'embedding_{col}'] = df[col].apply(get_embeddings)
+                    df[col] = df[col].astype(str).fillna('')  # Ensure all values are strings and replace NaN with empty strings
+                    df[f'embedding_{col}'] = df[col].apply(lambda x: embeddings.embed_query(x))
                     store_embeddings(df, col, f'embedding_{col}', table_csv)
-    print(f"Total cost to create: {total_cost}")
+    
     return {
         'statusCode': 200,
         'body': json.dumps('Embedding creation and storage process completed successfully!')
     }
+
+def get_bedrock_embeddings():
+    bedrock_runtime = boto3.client(
+        service_name="bedrock-runtime",
+        region_name="us-east-1",
+    )
+    return BedrockEmbeddings(
+        client=bedrock_runtime,
+        model_id=os.environ["EmbeddingModelId"],
+    )
+
 
 def get_total_embeddings_cost(df, text_column):
     total_tokens = sum(df[text_column].apply(num_tokens_from_string))
@@ -72,17 +84,22 @@ def store_embeddings(df, text_column, embedding_column, source_table):
             index,  # Assuming index can be used as source_id
             row['title'] if 'title' in row else None,
             row[text_column],
-            row['url'] if 'url' in row else None,
-            num_tokens_from_string(row[text_column])
+            row['url'] if 'url' in row else None
         ))
     # Insert metadata and get the generated ids
     metadata_insert_query = """
-        INSERT INTO embedding_metadata (source_table, source_id, title, content, url, tokens)
+        INSERT INTO embedding_metadata (source_table, source_id, title, content, url)
         VALUES %s RETURNING id
     """
     ids = execute_values(cursor, metadata_insert_query, metadata_list, fetch=True)
     connection.commit()
-
+    for i, row in enumerate(df.iterrows()):
+        embedding_list.append((
+            ids[i][0],  # Metadata id
+            np.array(row[1][embedding_column])
+        ))
+    execute_values(cursor, "INSERT INTO embeddings (metadata_id, embedding) VALUES %s", embedding_list)
+    connection.commit()
     for i, row in enumerate(df.iterrows()):
         embedding_list.append((
             ids[i][0],  # Metadata id

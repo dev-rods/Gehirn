@@ -1,0 +1,32 @@
+Resources:
+  BedrockExecutionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: ${self:provider.environment.BASE_BEDROCK_EXECUTION_ROLE_NAME}
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: bedrock.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: ${self:provider.environment.BASE_BEDROCK_EXECUTION_ROLE_NAME}-fm-policy
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action:
+                  - bedrock:InvokeModel
+                Resource:
+                  - arn:aws:bedrock:${self:provider.region}::foundation-model/${self:provider.environment.EmbeddingModelId}
+        - PolicyName: ${self:provider.environment.BASE_BEDROCK_EXECUTION_ROLE_NAME}-s3-policy
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action:
+                  - s3:GetObject
+                  - s3:ListBucket
+                Resource:
+                  - arn:aws:s3:::${self:provider.environment.BASE_S3_BUCKET_NAME}*
