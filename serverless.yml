@@ -11,7 +11,6 @@ provider:
   profile: ${self:service}
   region: us-east-1
   environment:
-    AWS_REGION: us-east-1
     SERVICE_NAME: ${self:service}
     STAGE: ${self:custom.stage}
     BASE_LAMBDA_NAME: ${self:service}-${self:custom.stage}-

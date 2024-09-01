@@ -22,7 +22,7 @@ def main(event, context):
             "body": json.dumps({"message": f"Erro ao criar o índice: {str(e)}"})
         }
 
-def create_opensearch_index(collection_id, index_name, suffix):
+def create_opensearch_index(collection_id, index_name):
     boto3_session = boto3.Session(region_name=region_name)
     credentials = boto3_session.get_credentials()
     awsauth = AWSV4SignerAuth(credentials, region_name, "aoss")

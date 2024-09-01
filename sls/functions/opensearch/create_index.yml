@@ -7,6 +7,6 @@ create-index:
   maximumEventAge: 60
   environment:
     BASE_S3_BUCKET_NAME: bedrock-rag-gehirn
-    OPENSEARCH_COLLECTION_ID: ryh5lavcqynued8116va #https://ryh5lavcqynued8116va.us-east-1.aoss.amazonaws.com
+    OPENSEARCH_COLLECTION_ID: 9sg91ye4165odi6ij2we #https://9sg91ye4165odi6ij2we.us-east-1.aoss.amazonaws.com
   layers:
     # - arn:aws:lambda:us-east-1:175838582288:layer:opensearch:1
