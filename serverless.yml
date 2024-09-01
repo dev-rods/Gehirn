@@ -11,6 +11,7 @@ provider:
   profile: ${self:service}
   region: us-east-1
   environment:
+    AWS_REGION: us-east-1
     SERVICE_NAME: ${self:service}
     STAGE: ${self:custom.stage}
     BASE_LAMBDA_NAME: ${self:service}-${self:custom.stage}-
@@ -29,8 +30,9 @@ functions:
   - ${file(sls/functions/hello/hello.yml)}
   - ${file(sls/functions/extractions/db_extractor.yml)}
   - ${file(sls/functions/embeddings/create_embeddings.yml)}
+  - ${file(sls/functions/opensearch/create_index.yml)}
 
 resources:
   - ${file(sls/resources/extractions/s3/extractionsBucket.yml)}
-  # - ${file(sls/resources/ossRepository.yml)}
-  # - ${file(sls/resources/bedrockExecutionRole.yml)}
+  # - ${file(sls/resources/embeddings/oss/openSearchServerless.yml)}
+  # - ${file(sls/resources/bedrock/bedrockExecutionRole.yml)}
