@@ -16,13 +16,14 @@ def main(event, context):
         }
     try:
         generated_text, contexts = retrieve_and_generate(query, knowledge_base_id, model_arn)
-        # relevant_documents = retrieve_relevant_documents(query, knowledge_base_id)
+        save_response_to_file(generated_text, contexts, filename="resposta_formatada.json")
+        save_response_to_html(generated_text, contexts, filename="resposta_formatada.html")
+
         return {
             "statusCode": 200,
             "body": json.dumps({
                 "generatedText": generated_text,
                 "contexts": contexts
-                # "relevantDocuments": relevant_documents
             })
         }
     except Exception as e:
@@ -45,6 +46,7 @@ def retrieve_and_generate(query, knowledge_base_id, model_arn):
             }
         }
     )
+    
     generated_text = response["output"]["text"]
     citations = response["citations"]
     contexts = []
@@ -52,6 +54,7 @@ def retrieve_and_generate(query, knowledge_base_id, model_arn):
         retrievedReferences = citation["retrievedReferences"]
         for reference in retrievedReferences:
             contexts.append(reference["content"]["text"])
+    
     return generated_text, contexts
 
 def retrieve_relevant_documents(query, knowledge_base_id):
@@ -68,3 +71,57 @@ def retrieve_relevant_documents(query, knowledge_base_id):
     )
 
     return response["retrievalResults"]
+
+def save_response_to_file(generated_text, contexts, filename="response.json"):
+    response_data = {
+        "generatedText": generated_text,
+        "contexts": contexts
+    }
+    
+    # Salva o JSON formatado com indentação para legibilidade
+    with open(filename, "w", encoding="utf-8") as file:
+        json.dump(response_data, file, ensure_ascii=False, indent=4)
+    
+    print(f"Resposta salva no arquivo {filename} de forma legível.")
+
+def save_response_to_html(generated_text, contexts, filename="response.html"):
+    # Template básico HTML
+    html_template = f"""
+    <!DOCTYPE html>
+    <html lang="pt-BR">
+    <head>
+        <meta charset="UTF-8">
+        <title>Resposta Formatada</title>
+        <style>
+            body {{ font-family: Arial, sans-serif; margin: 20px; }}
+            .section {{ margin-bottom: 40px; }}
+            h2 {{ color: #333; }}
+            p {{ color: #555; }}
+            iframe {{ width: 100%; height: 400px; }}
+        </style>
+    </head>
+    <body>
+        <div class="section">
+            <h2>Texto Gerado</h2>
+            <p>{generated_text}</p>
+        </div>
+        <div class="section">
+            <h2>Contextos Recuperados</h2>
+            {generate_contexts_html(contexts)}
+        </div>
+    </body>
+    </html>
+    """
+
+    # Salva o HTML formatado em um arquivo
+    with open(filename, "w", encoding="utf-8") as file:
+        file.write(html_template)
+
+    print(f"Resposta salva no arquivo {filename} de forma legível.")
+
+def generate_contexts_html(contexts):
+    # Gera o HTML para cada contexto
+    context_html = ""
+    for i, context in enumerate(contexts):
+        context_html += f"<div class='section'><h3>Contexto {i+1}</h3><p>{context}</p></div>"
+    return context_html
