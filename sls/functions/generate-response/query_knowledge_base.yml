@@ -1,0 +1,11 @@
+query-knowledge-base:
+  handler: src/functions/generate-response/query_knowledge_base.main
+  timeout: 900
+  runtime: python3.8
+  memorySize: 2048
+  maximumRetryAttempts: 0
+  maximumEventAge: 60
+  environment:
+    EMBEDDING_MODEL_ARN: arn:aws:bedrock:us-east-1::foundation-model/amazon.titan-embed-text-v1
+    KNOWLEDGE_BASE_ID: PT4USNM1X6
+

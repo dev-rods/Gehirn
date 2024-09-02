@@ -1,0 +1,11 @@
+create-data-source:
+  handler: src/functions/knowledge-base/create_data_source.main
+  timeout: 900
+  runtime: python3.8
+  memorySize: 2048
+  maximumRetryAttempts: 0
+  maximumEventAge: 60
+  environment:
+    BUCKET: !Ref "ExtractionsBucket"
+    KNOWLEDGE_BASE_ID: PT4USNM1X6
+

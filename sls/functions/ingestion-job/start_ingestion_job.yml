@@ -1,0 +1,11 @@
+start-ingestion-job:
+  handler: src/functions/ingestion-job/start_ingestion_job.main
+  timeout: 900
+  runtime: python3.8
+  memorySize: 2048
+  maximumRetryAttempts: 0
+  maximumEventAge: 60
+  environment:
+    DATA_SOURCE_ID: OFMDI9MAJK
+    KNOWLEDGE_BASE_ID: PT4USNM1X6
+

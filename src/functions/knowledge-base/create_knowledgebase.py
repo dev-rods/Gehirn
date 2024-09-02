@@ -41,24 +41,10 @@ def configure_opensearch(collection_arn, index_name):
         }
     }
 
-def configure_chunking_strategy():
-    return {
-        "chunkingStrategy": "FIXED_SIZE",
-        "fixedSizeChunkingConfiguration": {
-            "maxTokens": 512,
-            "overlapPercentage": 20
-        }
-    }
-
-def configure_s3(bucket_name):
-    return {
-        "bucketArn": f"arn:aws:s3:::{bucket_name}"
-    }
-
 @retry(wait_random_min=1000, wait_random_max=2000, stop_max_attempt_number=7)
 def create_knowledge_base(opensearch_config, embedding_model_arn, role_arn):
     response = bedrock_agent_client.create_knowledge_base(
-        name=f"bedrock-gehirn-knowledge-base",
+        name="bedrock-gehirn-knowledge-base",
         description="Base de conhecimento Gehirn.",
         roleArn=role_arn,
         knowledgeBaseConfiguration={
