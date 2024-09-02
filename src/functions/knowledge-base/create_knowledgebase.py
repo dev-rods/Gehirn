@@ -16,8 +16,8 @@ def main(event, context):
     role_arn = os.environ.get("ROLE_ARN")
     try:
         opensearch_config = configure_opensearch(collection_arn, index_name)
-        chunking_config = configure_chunking_strategy()
-        s3_config = configure_s3(bucket_name)
+        # chunking_config = configure_chunking_strategy()
+        # s3_config = configure_s3(bucket_name)
         knowledge_base = create_knowledge_base(opensearch_config, embedding_model_arn, role_arn)        
         return {
             "statusCode": 200,
