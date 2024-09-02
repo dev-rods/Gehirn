@@ -8,7 +8,7 @@ collection_id = os.environ.get("OPENSEARCH_COLLECTION_ID")
 region_name = os.environ.get("AWS_REGION", "us-east-1")
 
 def main(event, context):
-    index_name = "bedrock-rag-gehirn"
+    index_name = "bedrock-rag-gehirn-faiss"
     try:
         response = create_opensearch_index(collection_id, index_name)
         return {
@@ -29,13 +29,17 @@ def create_opensearch_index(collection_id, index_name):
     host = f"{collection_id}.{region_name}.aoss.amazonaws.com"
     body_json = {
         "settings": {
-            "index.knn": "true"
+            "index.knn": "true"  # Ativa KNN no índice
         },
         "mappings": {
             "properties": {
                 "vector": {
                     "type": "knn_vector",
-                    "dimension": 1536
+                    "dimension": 1536,  # Ajuste a dimensão para corresponder ao seu modelo de embeddings
+                    "method": {  # Configura o método para FAISS com HNSW
+                        "engine": "faiss",
+                        "name": "hnsw"
+                    }
                 },
                 "text": {
                     "type": "text"

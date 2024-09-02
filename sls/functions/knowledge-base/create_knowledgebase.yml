@@ -1,0 +1,14 @@
+create-knowledge-base:
+  handler: src/functions/knowledge-base/create_knowledgebase.main
+  timeout: 900
+  runtime: python3.8
+  memorySize: 2048
+  maximumRetryAttempts: 0
+  maximumEventAge: 60
+  environment:
+    COLLECTION_ARN: arn:aws:aoss:us-east-1:175838582288:collection/9sg91ye4165odi6ij2we
+    BUCKET: !Ref "ExtractionsBucket"
+    EMBEDDING_MODEL_ARN: arn:aws:bedrock:us-east-1::foundation-model/amazon.titan-embed-text-v1
+    ROLE_ARN: arn:aws:iam::175838582288:role/AmazonBedrockExecutionRoleForKnowledgeBase_Gehirn
+  layers:
+    # - arn:aws:lambda:us-east-1:175838582288:layer:opensearch:1
