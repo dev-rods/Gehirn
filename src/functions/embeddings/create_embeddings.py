@@ -21,7 +21,7 @@ s3_folder = os.environ.get('DB_EXTRACTIONS_S3_FOLDER')
 csv_columns = {
     'courses_coursefaq.csv': ['question', 'answer'],
     'courses_courselearningtrail.csv': ['name', 'description'],
-    'courses_coursemodule.csv': ['title', 'description'],
+    'courses_coursemodule.csv': ['title', 'main_content'],
     'courses_course.csv': ['name', 'description']
 }
 

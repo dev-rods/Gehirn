@@ -6,7 +6,7 @@ region_name = os.environ.get("AWS_REGION", "us-east-1")
 bedrock_agent_runtime_client = boto3.client("bedrock-agent-runtime", region_name=region_name)
 
 def main(event, context):
-    query = "Quais os pontos essenciais a serem observados no gestor de pedidos?"
+    query = "Quais os principais motivos das reclamações?"
     knowledge_base_id = os.environ.get("KNOWLEDGE_BASE_ID")
     model_arn = os.environ.get("TEXT_GENERATION_MODEL_ARN")
     if not query or not knowledge_base_id or not model_arn:
