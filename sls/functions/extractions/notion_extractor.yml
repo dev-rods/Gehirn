@@ -1,0 +1,18 @@
+notion-extractor:
+  handler: src/functions/extractions/notion_extractor.main
+  events:
+    - schedule: cron(0 1 * * ? *)  # Run daily at 1 AM UTC
+  environment:
+    NOTION_TOKEN_V2: ${ssm:/nola-gehirn/notion-token-v2}
+    # BASE_S3_BUCKET_NAME: ${self:custom.baseBucketName}
+    NOTION_EXTRACTIONS_S3_FOLDER: notion-extractions
+  # iamRoleStatements:
+  #   - Effect: Allow
+  #     Action:
+  #       - s3:PutObject
+  #       - s3:GetObject
+  #     Resource: arn:aws:s3:::${self:custom.baseBucketName}extractions/*
+  #   - Effect: Allow
+  #     Action:
+  #       - ssm:GetParameter
+  #     Resource: arn:aws:ssm:${self:provider.region}:${aws:accountId}:parameter/nola-gehirn/notion-token-v2

@@ -1,5 +1,14 @@
 # Update requirements:
 pip freeze > requirements.txt
 
-# Query model:
+
+
+# Commands
+## Deploy:
+serverless deploy -s dev --aws-profile dev-rods
+
+## Pre processing csv's
+serverless invoke local -f pre-proccessing-extractions --aws-profile dev-rods --stage dev 
+
+## Query model:
 serverless invoke local -f query-knowledge-base --aws-profile dev-rods --stage dev 
