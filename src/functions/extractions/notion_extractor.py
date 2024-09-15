@@ -2,7 +2,7 @@ import json
 import os
 from notion.client import NotionClient
 import boto3
-from utils.s3 import upload
+from src.utils.s3 import upload
 
 notion_client = NotionClient(token_v2=os.environ["NOTION_TOKEN_V2"])
 

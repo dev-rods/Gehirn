@@ -3,7 +3,7 @@ notion-extractor:
   events:
     - schedule: cron(0 1 * * ? *)  # Run daily at 1 AM UTC
   environment:
-    NOTION_TOKEN_V2: ${ssm:/nola-gehirn/notion-token-v2}
+    NOTION_TOKEN_V2: ${ssm:/notion-token-v2}
     # BASE_S3_BUCKET_NAME: ${self:custom.baseBucketName}
     NOTION_EXTRACTIONS_S3_FOLDER: notion-extractions
   # iamRoleStatements:

@@ -12,3 +12,6 @@ serverless invoke local -f pre-proccessing-extractions --aws-profile dev-rods --
 
 ## Query model:
 serverless invoke local -f query-knowledge-base --aws-profile dev-rods --stage dev 
+
+## Extract data from notion:
+serverless invoke local -f notion-extractor --aws-profile dev-rods --stage dev 
