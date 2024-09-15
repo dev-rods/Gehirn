@@ -4,18 +4,24 @@ import boto3
 
 region_name = os.environ.get("AWS_REGION", "us-east-1")
 bedrock_agent_runtime_client = boto3.client("bedrock-agent-runtime", region_name=region_name)
+dynamodb_client = boto3.client("dynamodb", region_name=region_name)
+
+MEMORY_TABLE = os.environ.get("MEMORY_TABLE")
 
 def main(event, context):
     query = "Por que exportar cupom fiscal?"
     knowledge_base_id = os.environ.get("KNOWLEDGE_BASE_ID")
     model_arn = os.environ.get("TEXT_GENERATION_MODEL_ARN")
+    conversation_id = event.get("pathParameters", {}).get("conversationid", "default_conversation")
     if not query or not knowledge_base_id or not model_arn:
         return {
             "statusCode": 400,
             "body": json.dumps({"message": "Os parâmetros 'query', 'knowledgeBaseId' e 'modelArn' são obrigatórios."})
         }
     try:
-        generated_text, contexts = retrieve_and_generate(query, knowledge_base_id, model_arn)
+        conversation_history = load_conversation_history(conversation_id)
+        generated_text, contexts = retrieve_and_generate_with_memory(query, conversation_history, knowledge_base_id, model_arn)
+        save_to_conversation_history(conversation_id, query, generated_text)
         save_response_to_file(generated_text, contexts, filename="resposta_formatada.json")
         save_response_to_html(generated_text, contexts, filename="resposta_formatada.html")
         return {
@@ -32,10 +38,11 @@ def main(event, context):
             "body": json.dumps({"message": f"Erro ao realizar a consulta na Base de Conhecimento: {str(e)}"})
         }
 
-def retrieve_and_generate(query, knowledge_base_id, model_arn):
+def retrieve_and_generate_with_memory(query, conversation_history, knowledge_base_id, model_arn):
+    full_query = build_query_with_history(query, conversation_history)
     response = bedrock_agent_runtime_client.retrieve_and_generate(
         input={
-            "text": query
+            "text": full_query
         },
         retrieveAndGenerateConfiguration={
             "type": "KNOWLEDGE_BASE",
@@ -47,26 +54,41 @@ def retrieve_and_generate(query, knowledge_base_id, model_arn):
     )
     generated_text = response["output"]["text"]
     citations = response["citations"]
-    contexts = []
-    for citation in citations:
-        retrievedReferences = citation["retrievedReferences"]
-        for reference in retrievedReferences:
-            contexts.append(reference["content"]["text"])
+    contexts = [reference["content"]["text"] for citation in citations for reference in citation["retrievedReferences"]]
     return generated_text, contexts
 
-def retrieve_relevant_documents(query, knowledge_base_id):
-    response = bedrock_agent_runtime_client.retrieve(
-        retrievalQuery={
-            "text": query
-        },
-        knowledgeBaseId=knowledge_base_id,
-        retrievalConfiguration={
-            "vectorSearchConfiguration": {
-                "numberOfResults": 3
-            }
+def build_query_with_history(query, conversation_history):
+    full_query = "Histórico de Conversa:\n"
+    for message in conversation_history:
+        full_query += f"{message['type']}: {message['content']}\n"
+    full_query += f"\nUsuário: {query}"
+    return full_query
+
+def load_conversation_history(conversation_id):
+    response = dynamodb_client.query(
+        TableName=MEMORY_TABLE,
+        KeyConditionExpression='conversation_id = :cid',
+        ExpressionAttributeValues={':cid': {'S': conversation_id}}
+    )
+    return [{'type': item['message_type']['S'], 'content': item['content']['S']} for item in response.get('Items', [])]
+
+def save_to_conversation_history(conversation_id, user_input, generated_response):
+    dynamodb_client.put_item(
+        TableName=MEMORY_TABLE,
+        Item={
+            'conversation_id': {'S': conversation_id},
+            'message_type': {'S': 'user'},
+            'content': {'S': user_input}
         }
     )
-    return response["retrievalResults"]
+    dynamodb_client.put_item(
+        TableName=MEMORY_TABLE,
+        Item={
+            'conversation_id': {'S': conversation_id},
+            'message_type': {'S': 'assistant'},
+            'content': {'S': generated_response}
+        }
+    )
 
 def save_response_to_file(generated_text, contexts, filename="response.json"):
     response_data = {
