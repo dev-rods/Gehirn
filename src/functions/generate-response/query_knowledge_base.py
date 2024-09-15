@@ -6,7 +6,7 @@ region_name = os.environ.get("AWS_REGION", "us-east-1")
 bedrock_agent_runtime_client = boto3.client("bedrock-agent-runtime", region_name=region_name)
 
 def main(event, context):
-    query = "Quais os pontos essenciais a serem observados no gestor de pedidos?"
+    query = "Por que exportar cupom fiscal?"
     knowledge_base_id = os.environ.get("KNOWLEDGE_BASE_ID")
     model_arn = os.environ.get("TEXT_GENERATION_MODEL_ARN")
     if not query or not knowledge_base_id or not model_arn:
@@ -18,7 +18,6 @@ def main(event, context):
         generated_text, contexts = retrieve_and_generate(query, knowledge_base_id, model_arn)
         save_response_to_file(generated_text, contexts, filename="resposta_formatada.json")
         save_response_to_html(generated_text, contexts, filename="resposta_formatada.html")
-
         return {
             "statusCode": 200,
             "body": json.dumps({
@@ -46,7 +45,6 @@ def retrieve_and_generate(query, knowledge_base_id, model_arn):
             }
         }
     )
-    
     generated_text = response["output"]["text"]
     citations = response["citations"]
     contexts = []
@@ -54,7 +52,6 @@ def retrieve_and_generate(query, knowledge_base_id, model_arn):
         retrievedReferences = citation["retrievedReferences"]
         for reference in retrievedReferences:
             contexts.append(reference["content"]["text"])
-    
     return generated_text, contexts
 
 def retrieve_relevant_documents(query, knowledge_base_id):
@@ -69,7 +66,6 @@ def retrieve_relevant_documents(query, knowledge_base_id):
             }
         }
     )
-
     return response["retrievalResults"]
 
 def save_response_to_file(generated_text, contexts, filename="response.json"):
@@ -77,15 +73,11 @@ def save_response_to_file(generated_text, contexts, filename="response.json"):
         "generatedText": generated_text,
         "contexts": contexts
     }
-    
-    # Salva o JSON formatado com indentação para legibilidade
     with open(filename, "w", encoding="utf-8") as file:
         json.dump(response_data, file, ensure_ascii=False, indent=4)
-    
     print(f"Resposta salva no arquivo {filename} de forma legível.")
 
 def save_response_to_html(generated_text, contexts, filename="response.html"):
-    # Template básico HTML
     html_template = f"""
     <!DOCTYPE html>
     <html lang="pt-BR">
@@ -112,15 +104,11 @@ def save_response_to_html(generated_text, contexts, filename="response.html"):
     </body>
     </html>
     """
-
-    # Salva o HTML formatado em um arquivo
     with open(filename, "w", encoding="utf-8") as file:
         file.write(html_template)
-
     print(f"Resposta salva no arquivo {filename} de forma legível.")
 
 def generate_contexts_html(contexts):
-    # Gera o HTML para cada contexto
     context_html = ""
     for i, context in enumerate(contexts):
         context_html += f"<div class='section'><h3>Contexto {i+1}</h3><p>{context}</p></div>"

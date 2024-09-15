@@ -28,6 +28,7 @@ package:
 functions:
   - ${file(sls/functions/hello/hello.yml)}
   - ${file(sls/functions/extractions/db_extractor.yml)}
+  - ${file(sls/functions/extractions/video_extractor.yml)}
   - ${file(sls/functions/embeddings/create_embeddings.yml)}
   - ${file(sls/functions/opensearch/create_index.yml)}
   - ${file(sls/functions/knowledge-base/create_knowledgebase.yml)}

@@ -3,3 +3,9 @@ Resources:
     Type: AWS::S3::Bucket
     Properties:
       BucketName: ${self:provider.environment.BASE_S3_BUCKET_NAME}extractions
+
+  VideoBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: ${self:provider.environment.BASE_S3_BUCKET_NAME}videos
+      
