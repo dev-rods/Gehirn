@@ -13,6 +13,9 @@ serverless invoke local -f pre-proccessing-extractions --aws-profile dev-rods --
 ## Create data source
 serverless invoke local -f create-data-source --aws-profile dev-rods --stage dev
 
+## Start ingestion job
+serverless invoke local -f start-ingestion-job --aws-profile dev-rods --stage dev
+
 ## Query model:
 serverless invoke local -f query-knowledge-base --aws-profile dev-rods --stage dev 
 
