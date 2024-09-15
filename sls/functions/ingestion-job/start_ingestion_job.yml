@@ -7,5 +7,6 @@ start-ingestion-job:
   maximumEventAge: 60
   environment:
     DATA_SOURCE_ID: VHT8VIHNBM
+    DATA_SOURCE_VIDEO_TRANSCRIPTIONS_ID: APJWXUJ4UA
     KNOWLEDGE_BASE_ID: PT4USNM1X6
 

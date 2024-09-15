@@ -5,6 +5,3 @@ video-extractor:
   memorySize: 2048
   maximumRetryAttempts: 0
   maximumEventAge: 60
-  environment:
-    VIDEO_INPUT_BUCKET_NAME: ${self:custom.videoBucketName}
-    TRANSCRIPTION_OUTPUT_BUCKET_NAME: ${self:custom.transcriptionBucketName}
