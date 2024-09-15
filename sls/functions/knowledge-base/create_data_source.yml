@@ -8,4 +8,5 @@ create-data-source:
   environment:
     BUCKET: !Ref "ExtractionsBucket"
     KNOWLEDGE_BASE_ID: PT4USNM1X6
+    FOLDER_PREFIX: "suport-notion-extractions/"
 
