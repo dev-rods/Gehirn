@@ -15,6 +15,7 @@ provider:
     STAGE: ${self:custom.stage}
     BASE_LAMBDA_NAME: ${self:service}-${self:custom.stage}-
     BASE_S3_BUCKET_NAME: ${self:service}-${self:custom.stage}-bucket-
+    BASE_DYNAMODB_TABLE_NAME: ${self:service}-${self:custom.stage}-dynamodb-
     BASE_OSS_COLLECTION_NAME: ${self:service}-${self:custom.stage}-oss-collection-
     BASE_BEDROCK_EXECUTION_ROLE_NAME: ${self:service}-${self:custom.stage}-bedrock-execution-role
     EmbeddingModelId: amazon.titan-embed-text-v2:0
@@ -35,8 +36,9 @@ functions:
   - ${file(sls/functions/knowledge-base/create_data_source.yml)}
   - ${file(sls/functions/ingestion-job/start_ingestion_job.yml)}
   - ${file(sls/functions/generate-response/query_knowledge_base.yml)}
-
+  
 resources:
   - ${file(sls/resources/extractions/s3/extractionsBucket.yml)}
+  - ${file(sls/resources/generate-response/conversationHistory.yml)}
   # - ${file(sls/resources/embeddings/oss/openSearchServerless.yml)}
   # - ${file(sls/resources/bedrock/bedrockExecutionRole.yml)}

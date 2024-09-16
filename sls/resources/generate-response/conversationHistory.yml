@@ -1,0 +1,18 @@
+Resources:
+  ConversationTable:
+    Type: AWS::DynamoDB::Table
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      TableName: ${self:provider.environment.BASE_DYNAMODB_TABLE_NAME}conversation-history
+      KeySchema:
+        - AttributeName: conversation_id
+          KeyType: HASH
+        - AttributeName: message_id
+          KeyType: RANGE
+      AttributeDefinitions:
+        - AttributeName: conversation_id
+          AttributeType: S
+        - AttributeName: message_id
+          AttributeType: S
+      BillingMode: PAY_PER_REQUEST
