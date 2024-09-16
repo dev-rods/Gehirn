@@ -7,6 +7,9 @@ pip freeze > requirements.txt
 ## Deploy:
 serverless deploy -s dev --aws-profile dev-rods
 
+## Deploy function:
+serverless deploy function --function <FUNCTIONNAME> --aws-profile dev-rods --stage dev
+
 ## Start ingestion job
 serverless invoke local -f video-extractor --aws-profile dev-rods --stage dev
 

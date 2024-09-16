@@ -1,6 +1,8 @@
 import json
 import os
 import boto3
+import uuid
+import time
 
 region_name = os.environ.get("AWS_REGION", "us-east-1")
 bedrock_agent_runtime_client = boto3.client("bedrock-agent-runtime", region_name=region_name)
@@ -9,7 +11,7 @@ dynamodb_client = boto3.client("dynamodb", region_name=region_name)
 MEMORY_TABLE = os.environ.get("MEMORY_TABLE")
 
 def main(event, context):
-    query = "Por que exportar cupom fiscal?"
+    query = "Qual foi a minha pergunta anterior?"
     knowledge_base_id = os.environ.get("KNOWLEDGE_BASE_ID")
     model_arn = os.environ.get("TEXT_GENERATION_MODEL_ARN")
     conversation_id = event.get("pathParameters", {}).get("conversationid", "default_conversation")
@@ -59,6 +61,7 @@ def retrieve_and_generate_with_memory(query, conversation_history, knowledge_bas
 
 def build_query_with_history(query, conversation_history):
     full_query = "Histórico de Conversa:\n"
+    print(conversation_history)
     for message in conversation_history:
         full_query += f"{message['type']}: {message['content']}\n"
     full_query += f"\nUsuário: {query}"
@@ -67,26 +70,31 @@ def build_query_with_history(query, conversation_history):
 def load_conversation_history(conversation_id):
     response = dynamodb_client.query(
         TableName=MEMORY_TABLE,
-        KeyConditionExpression='conversation_id = :cid',
-        ExpressionAttributeValues={':cid': {'S': conversation_id}}
+        KeyConditionExpression="conversation_id = :cid",
+        ExpressionAttributeValues={":cid": {"S": conversation_id}}
     )
-    return [{'type': item['message_type']['S'], 'content': item['content']['S']} for item in response.get('Items', [])]
+    return [{"type": item["message_type"]["S"], "content": item["content"]["S"]} for item in response.get("Items", [])]
 
 def save_to_conversation_history(conversation_id, user_input, generated_response):
+    timestamp = int(time.time() * 1000)
     dynamodb_client.put_item(
         TableName=MEMORY_TABLE,
         Item={
-            'conversation_id': {'S': conversation_id},
-            'message_type': {'S': 'user'},
-            'content': {'S': user_input}
+            "conversation_id": {"S": conversation_id},
+            "message_id": {"S": str(uuid.uuid4())},
+            "timestamp": {"N": str(timestamp)},
+            "message_type": {"S": "user"},
+            "content": {"S": user_input}
         }
     )
     dynamodb_client.put_item(
         TableName=MEMORY_TABLE,
         Item={
-            'conversation_id': {'S': conversation_id},
-            'message_type': {'S': 'assistant'},
-            'content': {'S': generated_response}
+            "conversation_id": {"S": conversation_id},
+            "message_id": {"S": str(uuid.uuid4())},
+            "timestamp": {"N": str(timestamp + 1)},
+            "message_type": {"S": "assistant"},
+            "content": {"S": generated_response}
         }
     )
 
