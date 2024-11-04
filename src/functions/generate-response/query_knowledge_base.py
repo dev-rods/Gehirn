@@ -3,15 +3,35 @@ import os
 import boto3
 import uuid
 import time
+import logging
+from twilio.rest import Client
+from urllib.parse import parse_qs
+
+
 
 region_name = os.environ.get("AWS_REGION", "us-east-1")
 bedrock_agent_runtime_client = boto3.client("bedrock-agent-runtime", region_name=region_name)
 dynamodb_client = boto3.client("dynamodb", region_name=region_name)
 
 MEMORY_TABLE = os.environ.get("MEMORY_TABLE")
+twilio_client = Client(os.environ['TWILIO_API_KEY'], os.environ['TWILIO_API_SECRET'], os.environ['TWILIO_ACCOUNT_SID'])
+
+
 
 def main(event, context):
     query = "Qual foi a minha pergunta anterior?"
+    print("event = ", event)
+    body = parse_qs(event["body"])
+    message_content = body.get("Body", [""])[0]
+    sender = body.get("From", [""])[0] 
+    query = message_content
+    testing_integration = True
+    if testing_integration:
+        send_whatsapp_message(sender, query)
+        return {
+            "statusCode": 200,
+            "body": json.dumps({"message": "Resposta enviada para o WhatsApp"})
+        }
     knowledge_base_id = os.environ.get("KNOWLEDGE_BASE_ID")
     model_arn = os.environ.get("TEXT_GENERATION_MODEL_ARN")
     conversation_id = event.get("pathParameters", {}).get("conversationid", "default_conversation")
@@ -24,8 +44,9 @@ def main(event, context):
         conversation_history = load_conversation_history(conversation_id)
         generated_text, contexts = retrieve_and_generate_with_memory(query, conversation_history, knowledge_base_id, model_arn)
         save_to_conversation_history(conversation_id, query, generated_text)
-        save_response_to_file(generated_text, contexts, filename="resposta_formatada.json")
-        save_response_to_html(generated_text, contexts, filename="resposta_formatada.html")
+        # save_response_to_file(generated_text, contexts, filename="resposta_formatada.json")
+        # save_response_to_html(generated_text, contexts, filename="resposta_formatada.html")
+        send_whatsapp_message(sender, generated_text)
         return {
             "statusCode": 200,
             "body": json.dumps({
@@ -143,3 +164,26 @@ def generate_contexts_html(contexts):
     for i, context in enumerate(contexts):
         context_html += f"<div class='section'><h3>Contexto {i+1}</h3><p>{context}</p></div>"
     return context_html
+
+def send_whatsapp_message(to, message):
+    try:
+        message = twilio_client.messages.create(
+            body=message,
+            from_='whatsapp:' + os.environ['TWILIO_WHATSAPP_SENDER'],
+            messaging_service_sid=os.environ['TWILIO_MESSAGING_SERVICE_SID'],
+            to=to
+        )
+        print('message sent with sid', message.sid)       
+    except Exception as e:
+        logging.exception(e)
+
+
+def format_phone(val):
+    n = len(val)
+    if n == 11:
+        return '55' + val
+    if n == 9:
+        return '5521' + val
+    if n == 10:
+        return '55' + val[:2] + '9' + val[2:]
+    return val

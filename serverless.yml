@@ -19,7 +19,11 @@ provider:
     BASE_OSS_COLLECTION_NAME: ${self:service}-${self:custom.stage}-oss-collection-
     BASE_BEDROCK_EXECUTION_ROLE_NAME: ${self:service}-${self:custom.stage}-bedrock-execution-role
     EmbeddingModelId: amazon.titan-embed-text-v2:0
-
+    TWILIO_API_KEY: ${ssm:/arccanet-infra-wpp-alerts-twilio-api-key} 
+    TWILIO_API_SECRET: ${ssm:/arccanet-infra-wpp-alerts-twilio-api-secret}
+    TWILIO_ACCOUNT_SID: ${ssm:/arccanet-infra-wpp-alerts-twilio-account-sid}
+    TWILIO_MESSAGING_SERVICE_SID: ${ssm:/arccanet-infra-wpp-alerts-twilio-messaging-service-sid}
+    TWILIO_WHATSAPP_SENDER: '+552120186953'
 package:
   exclude:
     - .serverless/**
