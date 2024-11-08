@@ -1,4 +1,4 @@
-query-knowledge-base:
+query-knowledge-base-two:
   handler: src/functions/generate-response/query_knowledge_base.main
   timeout: 900
   runtime: python3.8
