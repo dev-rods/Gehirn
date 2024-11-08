@@ -29,6 +29,10 @@ package:
     - .serverless/**
     - .git/**
     - node_modules/**
+    - node_modules/**
+    - venv/**                    # Exclui o ambiente virtual
+    - __pycache__/**             # Exclui arquivos de cache do Python
+    - .DS_Store 
 
 functions:
   - ${file(sls/functions/hello/hello.yml)}

@@ -12,6 +12,7 @@ query-knowledge-base:
     TEXT_GENERATION_MODEL_ARN: arn:aws:bedrock:us-east-1::foundation-model/anthropic.claude-instant-v1
     KNOWLEDGE_BASE_ID: PT4USNM1X6
     MEMORY_TABLE: ${self:provider.environment.BASE_DYNAMODB_TABLE_NAME}conversation-history
+  
   events:
     - http:
         path: query
