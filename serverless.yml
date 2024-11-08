@@ -24,6 +24,13 @@ provider:
     TWILIO_ACCOUNT_SID: ${ssm:/arccanet-infra-wpp-alerts-twilio-account-sid}
     TWILIO_MESSAGING_SERVICE_SID: ${ssm:/arccanet-infra-wpp-alerts-twilio-messaging-service-sid}
     TWILIO_WHATSAPP_SENDER: '+552120186953'
+    OPENSEARCH_COLLECTION_ID: 6rsjbkbxzu2nm7n6rdli #https://6rsjbkbxzu2nm7n6rdli.us-east-1.aoss.amazonaws.com
+    COLLECTION_ARN: arn:aws:aoss:us-east-1:175838582288:collection/6rsjbkbxzu2nm7n6rdli
+    EMBEDDING_MODEL_ARN: arn:aws:bedrock:us-east-1::foundation-model/amazon.titan-embed-text-v1
+    BEDROCK_ROLE_ARN: arn:aws:iam::175838582288:role/
+    KNOWLEDGE_BASE_ID: 3Z1W4CGBXB
+
+
 package:
   exclude:
     - .serverless/**

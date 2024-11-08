@@ -1,4 +1,4 @@
-query-knowledge-base:
+query-knowledge-base-two:
   handler: src/functions/generate-response/query_knowledge_base.main
   timeout: 900
   runtime: python3.8
@@ -10,7 +10,6 @@ query-knowledge-base:
     - arn:aws:lambda:us-east-1:175838582288:layer:twilio-sdk-layer:1
   environment:
     TEXT_GENERATION_MODEL_ARN: arn:aws:bedrock:us-east-1::foundation-model/anthropic.claude-instant-v1
-    KNOWLEDGE_BASE_ID: PT4USNM1X6
     MEMORY_TABLE: ${self:provider.environment.BASE_DYNAMODB_TABLE_NAME}conversation-history
   
   events:

@@ -9,7 +9,7 @@ bedrock_agent_client = boto3.client("bedrock-agent", region_name=region_name)
 def main(event, context):
     knowledge_base_id = os.environ.get("KNOWLEDGE_BASE_ID")
     bucket_name = os.environ.get("BUCKET")
-    folder_prefix = os.environ.get("VIDEO_TRANSCRIPTIONS_FOLDER_PREFIX", "")
+    folder_prefix = os.environ.get("SUPORT_NOTION_FOLDER_PREFIX", "")
     if not knowledge_base_id:
         return {
             "statusCode": 400,

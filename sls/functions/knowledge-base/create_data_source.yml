@@ -7,7 +7,6 @@ create-data-source:
   maximumEventAge: 60
   environment:
     BUCKET: !Ref "ExtractionsBucket"
-    KNOWLEDGE_BASE_ID: PT4USNM1X6
     SUPORT_NOTION_FOLDER_PREFIX: "suport-notion-extractions/"
     VIDEO_TRANSCRIPTIONS_FOLDER_PREFIX: "video_transcriptions/"
 
