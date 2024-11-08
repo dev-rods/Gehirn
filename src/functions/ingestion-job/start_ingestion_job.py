@@ -8,8 +8,8 @@ bedrock_agent_client = boto3.client("bedrock-agent", region_name=region_name)
 
 def main(event, context):
     knowledge_base_id = os.environ.get("KNOWLEDGE_BASE_ID")
-    # data_source_id = os.environ.get("DATA_SOURCE_ID")
-    data_source_id = os.environ.get("DATA_SOURCE_VIDEO_TRANSCRIPTIONS_ID")
+    data_source_id = os.environ.get("DATA_SOURCE_ID")
+    # data_source_id = os.environ.get("DATA_SOURCE_VIDEO_TRANSCRIPTIONS_ID")
     if not knowledge_base_id or not data_source_id:
         return {
             "statusCode": 400,

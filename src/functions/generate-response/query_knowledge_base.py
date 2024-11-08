@@ -30,8 +30,8 @@ def main(event, context):
         return { "statusCode": 400, "body": json.dumps({"message": "Os parâmetros 'query', 'knowledgeBaseId' e 'modelArn' são obrigatórios."})}
     try:
         conversation_history = load_conversation_history(phone_number)
-        generated_text, contexts = retrieve_and_generate_with_memory(query, conversation_history, knowledge_base_id, model_arn)
-        save_to_conversation_history(phone_number, query, generated_text, contexts)
+        generated_text, contexts, full_query = retrieve_and_generate_with_memory(query, conversation_history, knowledge_base_id, model_arn)
+        save_to_conversation_history(phone_number, query, generated_text, contexts, full_query)
         send_whatsapp_message(sender, generated_text)
         return {
             "statusCode": 200,
@@ -64,15 +64,8 @@ def retrieve_and_generate_with_memory(query, conversation_history, knowledge_bas
     generated_text = response["output"]["text"]
     citations = response["citations"]
     contexts = [reference["content"]["text"] for citation in citations for reference in citation["retrievedReferences"]]
-    return generated_text, contexts
+    return generated_text, contexts, full_query
 
-def build_query_with_history(query, conversation_history):
-    full_query = "Histórico de Conversa:\n"
-    print(conversation_history)
-    for message in conversation_history:
-        full_query += f"{message['type']}: {message['content']}\n"
-    full_query += f"\nUsuário: {query}"
-    return full_query
 
 def load_conversation_history(conversation_id):
     today = datetime.now(timezone.utc).strftime("%Y/%m/%d")
@@ -85,9 +78,13 @@ def load_conversation_history(conversation_id):
             ":today": {"S": today}
         }
     )
-    return [{"type": item["message_type"]["S"], "content": item["content"]["S"]} for item in response.get("Items", [])]
+    return [{
+        "type": item["message_type"]["S"],
+        "content": item["content"]["S"],
+        "generated_response": item.get("generated_response", {}).get("S")
+    } for item in response.get("Items", [])]
 
-def save_to_conversation_history(conversation_id, user_input, generated_response, contexts):
+def save_to_conversation_history(conversation_id, user_input, generated_response, contexts, full_query):
     current_time = datetime.now(timezone.utc)
     date_str = current_time.strftime("%Y/%m/%d %H:%M:%S")
     formatted_contexts = [{"S": str(context)} for context in contexts]
@@ -99,7 +96,9 @@ def save_to_conversation_history(conversation_id, user_input, generated_response
             "date_str": {"S": date_str},
             "message_type": {"S": "user"},
             "content": {"S": user_input},
-            "contexts": {"L": formatted_contexts}
+            "contexts": {"L": formatted_contexts},
+            "generated_response": {"S": generated_response},
+            "full_query": {"S": full_query}
         }
     )
 
@@ -139,3 +138,15 @@ def is_authorized_number(phone_number):
     authorized_numbers = ['5518981294701']
     print("phone_number = ", phone_number)
     return phone_number in authorized_numbers
+
+def build_query_with_history(query, conversation_history):
+    full_query = ("Contexto: Você é um assistente de suporte ao cliente. "
+                  "Forneça respostas concisas e diretas, focando no problema principal do cliente. "
+                  "Evite detalhes excessivos e divida as respostas em tópicos quando possível.\n\n"
+                  "Histórico de Conversa:\n")
+    for message in conversation_history:
+        full_query += f"Usuário: {message['content']}\n"
+        if message.get('generated_response'):
+            full_query += f"Assistente: {message['generated_response']}\n"
+    full_query += f"\nUsuário: {query}"
+    return full_query
