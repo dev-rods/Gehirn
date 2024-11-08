@@ -11,13 +11,10 @@ bedrock_agent_client = boto3.client("bedrock-agent", region_name=region_name)
 def main(event, context):
     index_name = "bedrock-rag-gehirn-faiss"
     collection_arn = os.environ.get("COLLECTION_ARN")
-    bucket_name = os.environ.get("BUCKET")
     embedding_model_arn = os.environ.get("EMBEDDING_MODEL_ARN")
-    role_arn = os.environ.get("ROLE_ARN")
+    role_arn = os.environ.get("BEDROCK_ROLE_ARN")
     try:
         opensearch_config = configure_opensearch(collection_arn, index_name)
-        # chunking_config = configure_chunking_strategy()
-        # s3_config = configure_s3(bucket_name)
         knowledge_base = create_knowledge_base(opensearch_config, embedding_model_arn, role_arn)        
         return {
             "statusCode": 200,
@@ -45,7 +42,7 @@ def configure_opensearch(collection_arn, index_name):
 def create_knowledge_base(opensearch_config, embedding_model_arn, role_arn):
     response = bedrock_agent_client.create_knowledge_base(
         name="bedrock-gehirn-knowledge-base",
-        description="Base de conhecimento Gehirn.",
+        description="Base de conhecimento Gehirn para o chatbot.",
         roleArn=role_arn,
         knowledgeBaseConfiguration={
             "type": "VECTOR",
